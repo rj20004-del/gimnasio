@@ -16,6 +16,7 @@
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css" />
   <link rel="stylesheet" href="${pageContext.request.contextPath}/estilo/estilo.css">
+  
   <style>
     #overlayAlumno, #overlayEditarAlumno {
       display: none;
@@ -89,13 +90,13 @@
           <div class="form-group-ic">
             <label>Nombre</label>
             <div class="input-ic"><i class="ti ti-user"></i>
-              <input type="text" id="nombre" placeholder="Nombre del alumno">
+              <input type="text" id="nombre" placeholder="Nombre del alumno" required>
             </div>
           </div>
           <div class="form-group-ic">
             <label>Apellido</label>
             <div class="input-ic"><i class="ti ti-user"></i>
-              <input type="text" id="apellido" placeholder="Apellido del alumno">
+              <input type="text" id="apellido" placeholder="Apellido del alumno" required>
             </div>
           </div>
           <div class="form-group-ic">
@@ -113,7 +114,7 @@
               </select>
             </div>
           </div>
-          <div class="form-group-ic full">
+          <div class="form-group-ic" style="grid-column: span 2;">
             <label>Dirección</label>
             <div class="input-ic"><i class="ti ti-map-pin"></i>
               <input type="text" id="direccion" placeholder="Dirección del alumno">
@@ -156,13 +157,13 @@
           <div class="form-group-ic">
             <label>Nombre</label>
             <div class="input-ic"><i class="ti ti-user"></i>
-              <input type="text" id="editNombre" placeholder="Nombre del alumno">
+              <input type="text" id="editNombre" placeholder="Nombre del alumno" required>
             </div>
           </div>
           <div class="form-group-ic">
             <label>Apellido</label>
             <div class="input-ic"><i class="ti ti-user"></i>
-              <input type="text" id="editApellido" placeholder="Apellido del alumno">
+              <input type="text" id="editApellido" placeholder="Apellido del alumno" required>
             </div>
           </div>
           <div class="form-group-ic">
@@ -180,7 +181,7 @@
               </select>
             </div>
           </div>
-          <div class="form-group-ic full">
+          <div class="form-group-ic" style="grid-column: span 2;">
             <label>Dirección</label>
             <div class="input-ic"><i class="ti ti-map-pin"></i>
               <input type="text" id="editDireccion" placeholder="Dirección del alumno">
