@@ -20,7 +20,6 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalTime;
 
-
 public class test {
 
     public static void main(String[] args) {
@@ -30,42 +29,24 @@ public class test {
         try {
             em.getTransaction().begin();
 
-            // ── ROLES ────────────────────────────────────────────────────────
+            // ── ROLES (Únicos 3 autorizados en el sistema) ────────────────────
             Rol r1 = new Rol();
             r1.setNombreRol("Administrador");
-            r1.setDescripcion("Acceso total al sistema");
+            r1.setDescripcion("Acceso total al sistema y configuraciones globales");
             r1.setEstado(true);
             em.persist(r1);
 
             Rol r2 = new Rol();
             r2.setNombreRol("Recepcionista");
-            r2.setDescripcion("Gestión de alumnos e inscripciones");
+            r2.setDescripcion("Gestión de inscripciones, control de accesos y caja");
             r2.setEstado(true);
             em.persist(r2);
 
             Rol r3 = new Rol();
-            r3.setNombreRol("Entrenador");
-            r3.setDescripcion("Registro de asistencias y atenciones");
+            r3.setNombreRol("Alumno");
+            r3.setDescripcion("Acceso a perfil personal, marcaje de asistencia y mis pagos");
             r3.setEstado(true);
             em.persist(r3);
-
-            Rol r4 = new Rol();
-            r4.setNombreRol("Cajero");
-            r4.setDescripcion("Gestión de pagos y comprobantes");
-            r4.setEstado(true);
-            em.persist(r4);
-
-            Rol r5 = new Rol();
-            r5.setNombreRol("Supervisor");
-            r5.setDescripcion("Revisión de reportes y estadísticas");
-            r5.setEstado(true);
-            em.persist(r5);
-
-            Rol r6 = new Rol();
-            r6.setNombreRol("Visitante");
-            r6.setDescripcion("Acceso de solo lectura");
-            r6.setEstado(true);
-            em.persist(r6);
 
             // ── SERVICIOS ────────────────────────────────────────────────────
             Servicio s1 = new Servicio();
@@ -109,58 +90,74 @@ public class test {
             s6.setEstado(true);
             s6.setPrecio(new BigDecimal("12.00"));
             em.persist(s6);
-            
 
             // ── USUARIOS ─────────────────────────────────────────────────────
             Usuario u1 = new Usuario();
-            u1.setNombre("Carlos Monterrosa");
+            u1.setNombre("Carlos Monterrosa"); // El administrador global
             u1.setCorreo("admin@gimnasio.com");
             u1.setClave("clave123");
-            u1.setEstado(true);          // true = ACTIVO
-            u1.setRol(r1);
+            u1.setEstado(true);
+            u1.setRol(r1); // administrador
             em.persist(u1);
 
             Usuario u2 = new Usuario();
-            u2.setNombre("María López");
+            u2.setNombre("María López"); // La recepcionista de la entrada
             u2.setCorreo("recep@gimnasio.com");
             u2.setClave("clave123");
             u2.setEstado(true);
-            u2.setRol(r2);
+            u2.setRol(r2); // recepcionista
             em.persist(u2);
 
+// Usuarios vinculados directamente a sus perfiles de Alumnos
             Usuario u3 = new Usuario();
-            u3.setNombre("José Hernández");
-            u3.setCorreo("entrenador@gimnasio.com");
+            u3.setNombre("Diego Pérez");
+            u3.setCorreo("diego@gimnasio.com");
             u3.setClave("clave123");
             u3.setEstado(true);
-            u3.setRol(r3);
+            u3.setRol(r3); // alumno
             em.persist(u3);
 
             Usuario u4 = new Usuario();
-            u4.setNombre("Ana Martínez");
-            u4.setCorreo("cajero@gimnasio.com");
+            u4.setNombre("Sofía García");
+            u4.setCorreo("sofia@gimnasio.com");
             u4.setClave("clave123");
             u4.setEstado(true);
-            u4.setRol(r4);
+            u4.setRol(r3); // alumno
             em.persist(u4);
 
             Usuario u5 = new Usuario();
-            u5.setNombre("Roberto Flores");
-            u5.setCorreo("supervisor@gimnasio.com");
+            u5.setNombre("Luis Ramírez");
+            u5.setCorreo("luis@gimnasio.com");
             u5.setClave("clave123");
             u5.setEstado(true);
-            u5.setRol(r5);
+            u5.setRol(r3); // alumno
             em.persist(u5);
 
             Usuario u6 = new Usuario();
-            u6.setNombre("Laura Rodríguez");
-            u6.setCorreo("visita@gimnasio.com");
+            u6.setNombre("Valeria Morales");
+            u6.setCorreo("valeria@gimnasio.com");
             u6.setClave("clave123");
-            u6.setEstado(false);         // false = INACTIVO
-            u6.setRol(r6);
+            u6.setEstado(true);
+            u6.setRol(r3); // alumno
             em.persist(u6);
 
-            // ── ALUMNOS ──────────────────────────────────────────────────────
+            Usuario u7 = new Usuario();
+            u7.setNombre("Andrés Torres");
+            u7.setCorreo("andres@gimnasio.com");
+            u7.setClave("clave123");
+            u7.setEstado(false); // false = INACTIVO
+            u7.setRol(r3); // alumno
+            em.persist(u7);
+
+            Usuario u8 = new Usuario();
+            u8.setNombre("Camila Vásquez");
+            u8.setCorreo("camila@gimnasio.com");
+            u8.setClave("clave123");
+            u8.setEstado(true);
+            u8.setRol(r3); // alumno
+            em.persist(u8);
+
+// ── ALUMNOS (Mapeados 1:1 con sus cuentas) ────────────────────────
             Alumno a1 = new Alumno();
             a1.setNombre("Diego");
             a1.setApellido("Pérez");
@@ -168,7 +165,7 @@ public class test {
             a1.setDireccion("Col. Escalón, San Salvador");
             a1.setEstado(true);
             a1.setFechaRegistro(LocalDate.of(2024, 1, 10));
-            a1.setUsuario(u1);
+            a1.setUsuario(u3); // Cuenta de Diego Pérez
             em.persist(a1);
 
             Alumno a2 = new Alumno();
@@ -178,7 +175,7 @@ public class test {
             a2.setDireccion("Res. Santa Elena, Antiguo Cuscatlán");
             a2.setEstado(true);
             a2.setFechaRegistro(LocalDate.of(2024, 2, 15));
-            a2.setUsuario(u2);
+            a2.setUsuario(u4); // Cuenta de Sofía García
             em.persist(a2);
 
             Alumno a3 = new Alumno();
@@ -188,7 +185,7 @@ public class test {
             a3.setDireccion("Col. Miramonte, San Salvador");
             a3.setEstado(true);
             a3.setFechaRegistro(LocalDate.of(2024, 3, 20));
-            a3.setUsuario(u3);
+            a3.setUsuario(u5); // Cuenta de Luis Ramírez
             em.persist(a3);
 
             Alumno a4 = new Alumno();
@@ -198,7 +195,7 @@ public class test {
             a4.setDireccion("Ciudad Merliot, La Libertad");
             a4.setEstado(true);
             a4.setFechaRegistro(LocalDate.of(2024, 4, 5));
-            a4.setUsuario(u4);
+            a4.setUsuario(u6); // Cuenta de Valeria Morales
             em.persist(a4);
 
             Alumno a5 = new Alumno();
@@ -206,9 +203,9 @@ public class test {
             a5.setApellido("Torres");
             a5.setTelefono("7005-5678");
             a5.setDireccion("Col. San Benito, San Salvador");
-            a5.setEstado(false);         // false = INACTIVO
+            a5.setEstado(false); // false = INACTIVO
             a5.setFechaRegistro(LocalDate.of(2024, 5, 1));
-            a5.setUsuario(u5);
+            a5.setUsuario(u7); // Cuenta de Andrés Torres
             em.persist(a5);
 
             Alumno a6 = new Alumno();
@@ -218,7 +215,7 @@ public class test {
             a6.setDireccion("Soyapango, San Salvador");
             a6.setEstado(true);
             a6.setFechaRegistro(LocalDate.of(2024, 6, 18));
-            a6.setUsuario(u6);
+            a6.setUsuario(u8); // Cuenta de Camila Vásquez
             em.persist(a6);
 
             // ── INSCRIPCIONES ────────────────────────────────────────────────
@@ -476,8 +473,12 @@ public class test {
             }
             e.printStackTrace();
         } finally {
-            if (em != null && em.isOpen())   em.close();
-            if (emf != null && emf.isOpen()) emf.close();
+            if (em != null && em.isOpen()) {
+                em.close();
+            }
+            if (emf != null && emf.isOpen()) {
+                emf.close();
+            }
             System.out.println("Recursos liberados.");
         }
     }

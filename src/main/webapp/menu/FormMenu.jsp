@@ -134,7 +134,7 @@
     <%-- ==================== VISTA: ALUMNO ==================== --%>
     <% if ("alumno".equals(rolSesion)) { %>
       <a href="${pageContext.request.contextPath}/FormAsistencias.jsp"
-         class="nav-link-item <%= "asistencias".equals(activePage) ? "active" : "" %>">
+         class="nav-link-item <%= "asistenncias".equals(activePage) ? "active" : "" %>">
         <i class="ti ti-calendar-check"></i>
         <span class="link-label">Marcar Entrada</span>
       </a>
@@ -142,8 +142,15 @@
       <a href="${pageContext.request.contextPath}/FormPagos.jsp"
          class="nav-link-item <%= "pagos".equals(activePage) ? "active" : "" %>">
         <i class="ti ti-coin"></i>
-        <span class="link-label">Mis Pagos</span>
+        <span class="link-label">Consulta de Pagos</span>
       </a>
+        
+      <a href="${pageContext.request.contextPath}/FormPagos.jsp"
+         class="nav-link-item <%= "Asistencia1".equals(activePage) ? "active" : "" %>">
+        <i class="ti ti-coin"></i>
+        <span class="link-label">Consulta de Asistencias</span>
+      </a>
+        
     <% } %>
 
     <%-- BOTÓN COMÚN DE CIERRE DE SESIÓN --%>
