@@ -5,6 +5,7 @@
 package com.ues.edu.services;
 
 import com.ues.edu.Dao.PagoDao;
+import com.ues.edu.modelo.Pago;
 import java.util.List;
 
 /**
@@ -17,7 +18,19 @@ public class PagoServiceImpl {
 
     private PagoDao dao = new PagoDao();
 
-    public List<Object[]> listar() {
+    public List<Pago> listar() {
         return dao.listar();
+    }
+
+    public void guardar(Pago pago, Integer idInscripcion) {
+        dao.guardar(pago, idInscripcion);
+    }
+
+    public void actualizar(Pago pago, Integer idInscripcion) {
+        dao.actualizar(pago, idInscripcion);
+    }
+
+    public void eliminar(int idPago) {
+        dao.eliminar(idPago);
     }
 }

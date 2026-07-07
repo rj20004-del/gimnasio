@@ -4,40 +4,122 @@
  */
 package com.ues.edu.Dao;
 
+import com.ues.edu.modelo.Inscripcion;
+import com.ues.edu.modelo.Pago;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.Persistence;
 import java.util.List;
 
-/**
- *
- * @author kikej
- */
-
-
-
 public class PagoDao {
 
-    private EntityManagerFactory emf = Persistence.createEntityManagerFactory("proyecto");
+    private static final EntityManagerFactory emf =
+            Persistence.createEntityManagerFactory("proyecto");
 
-    public List<Object[]> listar() {
+    public List<Pago> listar() {
         EntityManager em = emf.createEntityManager();
 
-        List<Object[]> lista = em.createQuery(
-                "SELECT p.idPago, "
-                + "p.inscripcion.alumno.nombre, "
-                + "p.inscripcion.alumno.apellido, "
-                + "p.inscripcion.servicio.nombreServicio, "
-                + "p.monto, "
-                + "p.fechaPago, "
-                + "p.metodoPago, "
-                + "p.estadoPago "
-                + "FROM Pago p",
-                Object[].class)
-                .getResultList();
+        try {
+            return em.createQuery(
+                    "SELECT p FROM Pago p JOIN FETCH p.inscripcion ORDER BY p.idPago DESC",
+                    Pago.class
+            ).getResultList();
 
-        em.close();
+        } finally {
+            em.close();
+        }
+    }
 
-        return lista;
+    public void guardar(Pago pago, Integer idInscripcion) {
+        EntityManager em = emf.createEntityManager();
+
+        try {
+            em.getTransaction().begin();
+
+            Inscripcion inscripcion = em.find(Inscripcion.class, idInscripcion);
+
+            if (inscripcion == null) {
+                throw new RuntimeException("La inscripción seleccionada no existe");
+            }
+
+            pago.setInscripcion(inscripcion);
+            em.persist(pago);
+
+            em.getTransaction().commit();
+
+        } catch (Exception e) {
+            if (em.getTransaction().isActive()) {
+                em.getTransaction().rollback();
+            }
+
+            throw e;
+
+        } finally {
+            em.close();
+        }
+    }
+
+    public void actualizar(Pago pago, Integer idInscripcion) {
+        EntityManager em = emf.createEntityManager();
+
+        try {
+            em.getTransaction().begin();
+
+            Pago pagoExistente = em.find(Pago.class, pago.getIdPago());
+
+            if (pagoExistente != null) {
+                Inscripcion inscripcion = em.find(Inscripcion.class, idInscripcion);
+
+                if (inscripcion == null) {
+                    throw new RuntimeException("La inscripción seleccionada no existe");
+                }
+
+                pagoExistente.setInscripcion(inscripcion);
+                pagoExistente.setMonto(pago.getMonto());
+                pagoExistente.setFechaPago(pago.getFechaPago());
+                pagoExistente.setMetodoPago(pago.getMetodoPago());
+                pagoExistente.setEstadoPago(pago.isEstadoPago());
+
+                em.merge(pagoExistente);
+            }
+
+            em.getTransaction().commit();
+
+        } catch (Exception e) {
+            if (em.getTransaction().isActive()) {
+                em.getTransaction().rollback();
+            }
+
+            throw e;
+
+        } finally {
+            em.close();
+        }
+    }
+
+    public void eliminar(int idPago) {
+        EntityManager em = emf.createEntityManager();
+
+        try {
+            em.getTransaction().begin();
+
+            Pago pago = em.find(Pago.class, idPago);
+
+            if (pago != null) {
+                em.remove(pago);
+            }
+
+            em.getTransaction().commit();
+
+        } catch (Exception e) {
+            if (em.getTransaction().isActive()) {
+                em.getTransaction().rollback();
+            }
+
+            throw e;
+
+        } finally {
+            em.close();
+        }
     }
 }
