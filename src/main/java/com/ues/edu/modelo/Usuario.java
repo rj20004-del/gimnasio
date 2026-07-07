@@ -53,6 +53,7 @@ public class Usuario {
     @OneToOne(mappedBy = "usuario", fetch = FetchType.LAZY)
     private Alumno alumno;
 
-    @OneToMany(mappedBy = "usuario", fetch = FetchType.LAZY)
-    private List<Atencion> atenciones;
+    // AGREGA ESTA RELACIÓN:
+    @OneToOne(mappedBy = "usuario", fetch = FetchType.LAZY)
+    private Personal personal;
 }

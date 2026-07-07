@@ -51,4 +51,9 @@ public class Atencion {
 
     @Column(name = "tipo_atencion", length = 50)
     private String tipoAtencion;
+    
+    @NotNull(message = "El personal no puede ser nulo")
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "id_personal", nullable = false)
+    private Personal personal;
 }

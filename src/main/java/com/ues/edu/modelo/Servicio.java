@@ -33,4 +33,10 @@ public class Servicio {
 
     @Column(name = "estado", nullable = false)
     private boolean estado = true;
+    
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "id_instructor") // Puede ser nulleable si el servicio es pase libre de pesas
+    private Personal instructor;
+    
+    
 }
