@@ -10,13 +10,17 @@ import java.io.IOException;
 
 @WebServlet(name = "LogoutServlet", urlPatterns = {"/LogoutServlet"})
 public class LogoutServlet extends HttpServlet {
+
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
+
         HttpSession session = request.getSession(false);
+
         if (session != null) {
-            session.invalidate(); // Destruye variables de entorno guardadas
+            session.invalidate();
         }
-        response.sendRedirect(request.getContextPath() + "/Login.jsp");
+
+        response.sendRedirect(request.getContextPath() + "/Login.jsp?logout=1");
     }
 }
