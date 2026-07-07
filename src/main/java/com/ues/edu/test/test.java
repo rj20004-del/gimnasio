@@ -13,13 +13,14 @@ import com.ues.edu.modelo.Pago;
 import com.ues.edu.modelo.Rol;
 import com.ues.edu.modelo.Servicio;
 import com.ues.edu.modelo.Usuario;
+import com.ues.edu.modelo.Personal;
+import com.ues.edu.modelo.ClaseHorario;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.Persistence;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalTime;
-
 
 public class test {
 
@@ -30,185 +31,270 @@ public class test {
         try {
             em.getTransaction().begin();
 
-            // ── ROLES ────────────────────────────────────────────────────────
+            // ── ROLES (Los 3 autorizados en el sistema) ────────────────────
             Rol r1 = new Rol();
             r1.setNombreRol("Administrador");
-            r1.setDescripcion("Acceso total al sistema");
+            r1.setDescripcion("Acceso total al sistema y configuraciones globales");
             r1.setEstado(true);
             em.persist(r1);
 
             Rol r2 = new Rol();
             r2.setNombreRol("Recepcionista");
-            r2.setDescripcion("Gestión de alumnos e inscripciones");
+            r2.setDescripcion("Gestión de inscripciones, control de accesos y caja");
             r2.setEstado(true);
             em.persist(r2);
 
             Rol r3 = new Rol();
-            r3.setNombreRol("Entrenador");
-            r3.setDescripcion("Registro de asistencias y atenciones");
+            r3.setNombreRol("Alumno");
+            r3.setDescripcion("Acceso a perfil personal, marcaje de asistencia y mis pagos");
             r3.setEstado(true);
             em.persist(r3);
 
-            Rol r4 = new Rol();
-            r4.setNombreRol("Cajero");
-            r4.setDescripcion("Gestión de pagos y comprobantes");
-            r4.setEstado(true);
-            em.persist(r4);
-
-            Rol r5 = new Rol();
-            r5.setNombreRol("Supervisor");
-            r5.setDescripcion("Revisión de reportes y estadísticas");
-            r5.setEstado(true);
-            em.persist(r5);
-
-            Rol r6 = new Rol();
-            r6.setNombreRol("Visitante");
-            r6.setDescripcion("Acceso de solo lectura");
-            r6.setEstado(true);
-            em.persist(r6);
-
-            // ── SERVICIOS ────────────────────────────────────────────────────
-            Servicio s1 = new Servicio();
-            s1.setNombreServicio("Membresía Mensual");
-            s1.setDescripcion("Acceso ilimitado al gimnasio por un mes");
-            s1.setEstado(true);          // true = ACTIVO
-            s1.setPrecio(new BigDecimal("25.00"));
-            em.persist(s1);
-
-            Servicio s2 = new Servicio();
-            s2.setNombreServicio("Membresía Trimestral");
-            s2.setDescripcion("Acceso ilimitado por tres meses");
-            s2.setEstado(true);
-            s2.setPrecio(new BigDecimal("65.00"));
-            em.persist(s2);
-
-            Servicio s3 = new Servicio();
-            s3.setNombreServicio("Clase de Spinning");
-            s3.setDescripcion("Sesión grupal de ciclismo indoor 60 min");
-            s3.setEstado(true);
-            s3.setPrecio(new BigDecimal("8.00"));
-            em.persist(s3);
-
-            Servicio s4 = new Servicio();
-            s4.setNombreServicio("Entrenamiento Personal");
-            s4.setDescripcion("Sesión individualizada con entrenador");
-            s4.setEstado(true);
-            s4.setPrecio(new BigDecimal("20.00"));
-            em.persist(s4);
-
-            Servicio s5 = new Servicio();
-            s5.setNombreServicio("Clase de Yoga");
-            s5.setDescripcion("Sesión de yoga y relajación 45 min");
-            s5.setEstado(true);
-            s5.setPrecio(new BigDecimal("7.00"));
-            em.persist(s5);
-
-            Servicio s6 = new Servicio();
-            s6.setNombreServicio("Sauna y Spa");
-            s6.setDescripcion("Acceso a sauna, jacuzzi y área de relajación");
-            s6.setEstado(true);
-            s6.setPrecio(new BigDecimal("12.00"));
-            em.persist(s6);
-            
-
             // ── USUARIOS ─────────────────────────────────────────────────────
             Usuario u1 = new Usuario();
-            u1.setNombre("Carlos Monterrosa");
+            u1.setNombre("Carlos Monterrosa"); // El administrador global
             u1.setCorreo("admin@gimnasio.com");
             u1.setClave("clave123");
-            u1.setEstado(true);          // true = ACTIVO
+            u1.setEstado(true);
             u1.setRol(r1);
             em.persist(u1);
 
             Usuario u2 = new Usuario();
-            u2.setNombre("María López");
+            u2.setNombre("María López"); // La recepcionista de la entrada
             u2.setCorreo("recep@gimnasio.com");
             u2.setClave("clave123");
             u2.setEstado(true);
             u2.setRol(r2);
             em.persist(u2);
 
+            // Cuentas de los Instructores/Profesores
+            Usuario uInst1 = new Usuario();
+            uInst1.setNombre("Gerson Melara");
+            uInst1.setCorreo("gerson.melara@gimnasio.com");
+            uInst1.setClave("clave123");
+            uInst1.setEstado(true);
+            uInst1.setRol(r2); // Pueden tener rol administrativo/recep en sistema si asisten ahí
+            em.persist(uInst1);
+
+            Usuario uInst2 = new Usuario();
+            uInst2.setNombre("Xenia Palacios");
+            uInst2.setCorreo("xenia.palacios@gimnasio.com");
+            uInst2.setClave("clave123");
+            uInst2.setEstado(true);
+            uInst2.setRol(r2);
+            em.persist(uInst2);
+
+            // Usuarios vinculados directamente a sus perfiles de Alumnos
             Usuario u3 = new Usuario();
-            u3.setNombre("José Hernández");
-            u3.setCorreo("entrenador@gimnasio.com");
+            u3.setNombre("Diego Pérez");
+            u3.setCorreo("diego@gimnasio.com");
             u3.setClave("clave123");
             u3.setEstado(true);
             u3.setRol(r3);
             em.persist(u3);
 
             Usuario u4 = new Usuario();
-            u4.setNombre("Ana Martínez");
-            u4.setCorreo("cajero@gimnasio.com");
+            u4.setNombre("Sofía García");
+            u4.setCorreo("sofia@gimnasio.com");
             u4.setClave("clave123");
             u4.setEstado(true);
-            u4.setRol(r4);
+            u4.setRol(r3);
             em.persist(u4);
 
             Usuario u5 = new Usuario();
-            u5.setNombre("Roberto Flores");
-            u5.setCorreo("supervisor@gimnasio.com");
+            u5.setNombre("Luis Ramírez");
+            u5.setCorreo("luis@gimnasio.com");
             u5.setClave("clave123");
             u5.setEstado(true);
-            u5.setRol(r5);
+            u5.setRol(r3);
             em.persist(u5);
 
             Usuario u6 = new Usuario();
-            u6.setNombre("Laura Rodríguez");
-            u6.setCorreo("visita@gimnasio.com");
+            u6.setNombre("Valeria Morales");
+            u6.setCorreo("valeria@gimnasio.com");
             u6.setClave("clave123");
-            u6.setEstado(false);         // false = INACTIVO
-            u6.setRol(r6);
+            u6.setEstado(true);
+            u6.setRol(r3);
             em.persist(u6);
 
-            // ── ALUMNOS ──────────────────────────────────────────────────────
+            Usuario u7 = new Usuario();
+            u7.setNombre("Andrés Torres");
+            u7.setCorreo("andres@gimnasio.com");
+            u7.setClave("clave123");
+            u7.setEstado(false); // INACTIVO
+            u7.setRol(r3);
+            em.persist(u7);
+
+            Usuario u8 = new Usuario();
+            u8.setNombre("Camila Vásquez");
+            u8.setCorreo("camila@gimnasio.com");
+            u8.setClave("clave123");
+            u8.setEstado(true);
+            u8.setRol(r3);
+            em.persist(u8);
+
+            // ── PERSONAL (Los profesores e instructores del Gym) ──────────────
+            Personal p1 = new Personal();
+            p1.setNombre("Gerson");
+            p1.setApellido("Melara");
+            p1.setEspecialidad("Instructor de Spinning y Funcionales");
+            p1.setTelefono("7123-4567");
+            p1.setFechaContratacion(LocalDate.of(2023, 5, 15));
+            p1.setEstado(true);
+            p1.setUsuario(uInst1);
+            em.persist(p1);
+
+            Personal p2 = new Personal();
+            p2.setNombre("Xenia");
+            p2.setApellido("Palacios");
+            p2.setEspecialidad("Instructora Certificada de Yoga y Pilates");
+            p2.setTelefono("7564-8912");
+            p2.setFechaContratacion(LocalDate.of(2024, 2, 1));
+            p2.setEstado(true);
+            p2.setUsuario(uInst2);
+            em.persist(p2);
+
+            Personal p3 = new Personal(); // Profesor externo por servicios, sin usuario de acceso
+            p3.setNombre("Nelson");
+            p3.setApellido("Chavarría");
+            p3.setEspecialidad("Entrenador Personal y Fisicoculturismo");
+            p3.setTelefono("6012-3456");
+            p3.setFechaContratacion(LocalDate.of(2022, 10, 10));
+            p3.setEstado(true);
+            p3.setUsuario(null);
+            em.persist(p3);
+
+            // ── SERVICIOS (Asociados a su respectivo Instructor) ──────────────
+            Servicio s1 = new Servicio();
+            s1.setNombreServicio("Membresía Mensual");
+            s1.setDescripcion("Acceso ilimitado al área de pesas libres");
+            s1.setEstado(true);
+            s1.setPrecio(new BigDecimal("25.00"));
+            s1.setInstructor(p3); // Coordinado por Nelson
+            em.persist(s1);
+
+            Servicio s2 = new Servicio();
+            s2.setNombreServicio("Membresía Trimestral");
+            s2.setDescripcion("Acceso ilimitado por tres meses a pesas");
+            s2.setEstado(true);
+            s2.setPrecio(new BigDecimal("65.00"));
+            s2.setInstructor(p3);
+            em.persist(s2);
+
+            Servicio s3 = new Servicio();
+            s3.setNombreServicio("Clase de Spinning");
+            s3.setDescripcion("Sesión grupal de ciclismo indoor de alta intensidad");
+            s3.setEstado(true);
+            s3.setPrecio(new BigDecimal("8.00"));
+            s3.setInstructor(p1); // Gerson es el experto en Spinning
+            em.persist(s3);
+
+            Servicio s4 = new Servicio();
+            s4.setNombreServicio("Entrenamiento Personal");
+            s4.setDescripcion("Sesión individualizada con planificación de rutina");
+            s4.setEstado(true);
+            s4.setPrecio(new BigDecimal("20.00"));
+            s4.setInstructor(p3); // Nelson da los entrenos personales
+            em.persist(s4);
+
+            Servicio s5 = new Servicio();
+            s5.setNombreServicio("Clase de Yoga");
+            s5.setDescripcion("Sesión de relajación, flexibilidad y control mental");
+            s5.setEstado(true);
+            s5.setPrecio(new BigDecimal("7.00"));
+            s5.setInstructor(p2); // Xenia dicta las clases de Yoga
+            em.persist(s5);
+
+            Servicio s6 = new Servicio();
+            s6.setNombreServicio("Sauna y Spa");
+            s6.setDescripcion("Acceso terapéutico al área de relajación");
+            s6.setEstado(true);
+            s6.setPrecio(new BigDecimal("12.00"));
+            s6.setInstructor(null); // Servicio automatizado de planta, sin instructor fijo
+            em.persist(s6);
+
+            // ── CLASES Y HORARIOS (La agenda semanal del Gym) ─────────────────
+            ClaseHorario ch1 = new ClaseHorario();
+            ch1.setServicio(s3); // Spinning
+            ch1.setDiaSemana("Lunes");
+            ch1.setHoraInicio(LocalTime.of(6, 0));
+            ch1.setHoraFin(LocalTime.of(7, 0));
+            ch1.setCupoMaximo(15);
+            em.persist(ch1);
+
+            ClaseHorario ch2 = new ClaseHorario();
+            ch2.setServicio(s3); // Spinning en la tarde
+            ch2.setDiaSemana("Miércoles");
+            ch2.setHoraInicio(LocalTime.of(18, 30));
+            ch2.setHoraFin(LocalTime.of(19, 30));
+            ch2.setCupoMaximo(15);
+            em.persist(ch2);
+
+            ClaseHorario ch3 = new ClaseHorario();
+            ch3.setServicio(s5); // Yoga
+            ch3.setDiaSemana("Martes");
+            ch3.setHoraInicio(LocalTime.of(8, 0));
+            ch3.setHoraFin(LocalTime.of(9, 15));
+            ch3.setCupoMaximo(20);
+            em.persist(ch3);
+
+            ClaseHorario ch4 = new ClaseHorario();
+            ch4.setServicio(s1); // Bloque de pesas guiadas (Membresía)
+            ch4.setDiaSemana("Viernes");
+            ch4.setHoraInicio(LocalTime.of(14, 0));
+            ch4.setHoraFin(LocalTime.of(16, 0));
+            ch4.setCupoMaximo(30);
+            em.persist(ch4);
+
+            // ── ALUMNOS (Mapeados 1:1 con sus cuentas) ────────────────────────
             Alumno a1 = new Alumno();
             a1.setNombre("Diego");
             a1.setApellido("Pérez");
             a1.setTelefono("7001-1234");
-            a1.setDireccion("Col. Escalón, San Salvador");
+            a1.setDireccion("Colonia Escalón, San Salvador");
             a1.setEstado(true);
             a1.setFechaRegistro(LocalDate.of(2024, 1, 10));
-            a1.setUsuario(u1);
+            a1.setUsuario(u3);
             em.persist(a1);
 
             Alumno a2 = new Alumno();
             a2.setNombre("Sofía");
             a2.setApellido("García");
             a2.setTelefono("7002-2345");
-            a2.setDireccion("Res. Santa Elena, Antiguo Cuscatlán");
+            a2.setDireccion("Residencial Santa Elena, Antiguo Cuscatlán");
             a2.setEstado(true);
             a2.setFechaRegistro(LocalDate.of(2024, 2, 15));
-            a2.setUsuario(u2);
+            a2.setUsuario(u4);
             em.persist(a2);
 
             Alumno a3 = new Alumno();
             a3.setNombre("Luis");
             a3.setApellido("Ramírez");
             a3.setTelefono("7003-3456");
-            a3.setDireccion("Col. Miramonte, San Salvador");
+            a3.setDireccion("Barrio El Centro, San Vicente");
             a3.setEstado(true);
             a3.setFechaRegistro(LocalDate.of(2024, 3, 20));
-            a3.setUsuario(u3);
+            a3.setUsuario(u5);
             em.persist(a3);
 
             Alumno a4 = new Alumno();
             a4.setNombre("Valeria");
             a4.setApellido("Morales");
             a4.setTelefono("7004-4567");
-            a4.setDireccion("Ciudad Merliot, La Libertad");
+            a4.setDireccion("Ciudad Merliot, Santa Tecla");
             a4.setEstado(true);
             a4.setFechaRegistro(LocalDate.of(2024, 4, 5));
-            a4.setUsuario(u4);
+            a4.setUsuario(u6);
             em.persist(a4);
 
             Alumno a5 = new Alumno();
             a5.setNombre("Andrés");
             a5.setApellido("Torres");
             a5.setTelefono("7005-5678");
-            a5.setDireccion("Col. San Benito, San Salvador");
-            a5.setEstado(false);         // false = INACTIVO
+            a5.setDireccion("Colonia San Benito, San Salvador");
+            a5.setEstado(false); // INACTIVO
             a5.setFechaRegistro(LocalDate.of(2024, 5, 1));
-            a5.setUsuario(u5);
+            a5.setUsuario(u7);
             em.persist(a5);
 
             Alumno a6 = new Alumno();
@@ -218,7 +304,7 @@ public class test {
             a6.setDireccion("Soyapango, San Salvador");
             a6.setEstado(true);
             a6.setFechaRegistro(LocalDate.of(2024, 6, 18));
-            a6.setUsuario(u6);
+            a6.setUsuario(u8);
             em.persist(a6);
 
             // ── INSCRIPCIONES ────────────────────────────────────────────────
@@ -251,7 +337,7 @@ public class test {
             em.persist(i4);
 
             Inscripcion i5 = new Inscripcion();
-            i5.setEstado(false);         // false = INACTIVA
+            i5.setEstado(false); // INACTIVA
             i5.setFechaInscripcion(LocalDate.of(2024, 5, 2));
             i5.setAlumno(a5);
             i5.setServicio(s4);
@@ -266,7 +352,7 @@ public class test {
 
             // ── PAGOS ────────────────────────────────────────────────────────
             Pago pg1 = new Pago();
-            pg1.setEstadoPago(true);     // true = PAGADO
+            pg1.setEstadoPago(true); // PAGADO
             pg1.setFechaPago(LocalDate.of(2024, 1, 11));
             pg1.setMetodoPago("Efectivo");
             pg1.setMonto(new BigDecimal("25.00"));
@@ -297,22 +383,6 @@ public class test {
             pg4.setInscripcion(i4);
             em.persist(pg4);
 
-            Pago pg5 = new Pago();
-            pg5.setEstadoPago(false);    // false = PENDIENTE
-            pg5.setFechaPago(LocalDate.of(2024, 5, 2));
-            pg5.setMetodoPago("Tarjeta");
-            pg5.setMonto(new BigDecimal("20.00"));
-            pg5.setInscripcion(i5);
-            em.persist(pg5);
-
-            Pago pg6 = new Pago();
-            pg6.setEstadoPago(true);
-            pg6.setFechaPago(LocalDate.of(2024, 6, 19));
-            pg6.setMetodoPago("Efectivo");
-            pg6.setMonto(new BigDecimal("7.00"));
-            pg6.setInscripcion(i6);
-            em.persist(pg6);
-
             // ── COMPROBANTES ─────────────────────────────────────────────────
             Comprobante c1 = new Comprobante();
             c1.setNumeroComprobante("COMP-2024-001");
@@ -342,28 +412,15 @@ public class test {
             c4.setPago(pg4);
             em.persist(c4);
 
-            Comprobante c5 = new Comprobante();
-            c5.setNumeroComprobante("COMP-2024-005");
-            c5.setFechaEmision(LocalDate.of(2024, 5, 2));
-            c5.setTotal(new BigDecimal("20.00"));
-            c5.setPago(pg5);
-            em.persist(c5);
-
-            Comprobante c6 = new Comprobante();
-            c6.setNumeroComprobante("COMP-2024-006");
-            c6.setFechaEmision(LocalDate.of(2024, 6, 19));
-            c6.setTotal(new BigDecimal("7.00"));
-            c6.setPago(pg6);
-            em.persist(c6);
-
-            // ── ASISTENCIAS ──────────────────────────────────────────────────
+            // ── ASISTENCIAS (Asignando el servicio requerido por la validación) ──
             Asistencia as1 = new Asistencia();
             as1.setFechaAsistencia(LocalDate.of(2024, 7, 1));
             as1.setHoraEntrada(LocalTime.of(6, 30));
             as1.setHoraSalida(LocalTime.of(8, 0));
             as1.setAlumno(a1);
             as1.setPago(pg1);
-            as1.setServicio(s1);
+            as1.setServicio(s3); // ← Asignamos la Clase de Spinning
+            as1.setClaseHorario(ch1); 
             em.persist(as1);
 
             Asistencia as2 = new Asistencia();
@@ -372,113 +429,68 @@ public class test {
             as2.setHoraSalida(LocalTime.of(9, 0));
             as2.setAlumno(a2);
             as2.setPago(pg2);
-            as2.setServicio(s2);
+            as2.setServicio(s1); // ← Asignamos la Membresía Mensual (Pesas)
+            as2.setClaseHorario(ch4); 
             em.persist(as2);
 
             Asistencia as3 = new Asistencia();
             as3.setFechaAsistencia(LocalDate.of(2024, 7, 3));
-            as3.setHoraEntrada(LocalTime.of(8, 0));
-            as3.setHoraSalida(LocalTime.of(9, 30));
+            as3.setHoraEntrada(LocalTime.of(18, 40));
+            as3.setHoraSalida(LocalTime.of(19, 30));
             as3.setAlumno(a3);
             as3.setPago(pg3);
-            as3.setServicio(s3);
+            as3.setServicio(s3); // ← Asignamos el Spinning de la tarde
+            as3.setClaseHorario(ch2); 
             em.persist(as3);
 
-            Asistencia as4 = new Asistencia();
-            as4.setFechaAsistencia(LocalDate.of(2024, 7, 4));
-            as4.setHoraEntrada(LocalTime.of(6, 0));
-            as4.setHoraSalida(LocalTime.of(7, 30));
-            as4.setAlumno(a4);
-            as4.setPago(pg4);
-            as4.setServicio(s1);
-            em.persist(as4);
-
-            Asistencia as5 = new Asistencia();
-            as5.setFechaAsistencia(LocalDate.of(2024, 7, 5));
-            as5.setHoraEntrada(LocalTime.of(9, 0));
-            as5.setHoraSalida(LocalTime.of(10, 30));
-            as5.setAlumno(a5);
-            as5.setPago(pg5);
-            as5.setServicio(s4);
-            em.persist(as5);
-
-            Asistencia as6 = new Asistencia();
-            as6.setFechaAsistencia(LocalDate.of(2024, 7, 6));
-            as6.setHoraEntrada(LocalTime.of(7, 30));
-            as6.setHoraSalida(LocalTime.of(9, 0));
-            as6.setAlumno(a6);
-            as6.setPago(pg6);
-            as6.setServicio(s2);
-            em.persist(as6);
-
-            // ── ATENCIONES ───────────────────────────────────────────────────
+            // ── ATENCIONES (Asignando el usuario que registra, requerido por validación) ──
             Atencion at1 = new Atencion();
-            at1.setDescripcion("Evaluación física inicial");
+            at1.setDescripcion("Evaluación de pliegues grasos y masa muscular magra.");
             at1.setFechaAtencion(LocalDate.of(2024, 7, 1));
             at1.setTipoAtencion("Evaluacion");
             at1.setAlumno(a1);
             at1.setInscripcion(i1);
-            at1.setUsuario(u3);
+            at1.setPersonal(p3); // Nelson hace la evaluación de pesas
+            at1.setUsuario(u2);  // ← María López (Recepcionista) registra la atención en el sistema
             em.persist(at1);
 
             Atencion at2 = new Atencion();
-            at2.setDescripcion("Ajuste de rutina de ejercicios");
+            at2.setDescripcion("Inducción a las posturas básicas y control de respiración Pranayama.");
             at2.setFechaAtencion(LocalDate.of(2024, 7, 2));
             at2.setTipoAtencion("Seguimiento");
             at2.setAlumno(a2);
             at2.setInscripcion(i2);
-            at2.setUsuario(u3);
+            at2.setPersonal(p2); // Xenia (Profesora de Yoga) atiende
+            at2.setUsuario(uInst2); // ← El mismo usuario de Xenia registra su actividad
             em.persist(at2);
 
             Atencion at3 = new Atencion();
-            at3.setDescripcion("Control de peso y medidas");
+            at3.setDescripcion("Prueba de resistencia cardiovascular sobre bicicleta estática.");
             at3.setFechaAtencion(LocalDate.of(2024, 7, 3));
             at3.setTipoAtencion("Medicion");
             at3.setAlumno(a3);
             at3.setInscripcion(i3);
-            at3.setUsuario(u3);
+            at3.setPersonal(p1); // Gerson (Profesor de Spinning) evalúa
+            at3.setUsuario(uInst1); // ← El usuario de Gerson registra la medición
             em.persist(at3);
 
-            Atencion at4 = new Atencion();
-            at4.setDescripcion("Consulta sobre nutrición");
-            at4.setFechaAtencion(LocalDate.of(2024, 7, 4));
-            at4.setTipoAtencion("Nutricion");
-            at4.setAlumno(a4);
-            at4.setInscripcion(i4);
-            at4.setUsuario(u1);
-            em.persist(at4);
-
-            Atencion at5 = new Atencion();
-            at5.setDescripcion("Revisión de progreso mensual");
-            at5.setFechaAtencion(LocalDate.of(2024, 7, 5));
-            at5.setTipoAtencion("Seguimiento");
-            at5.setAlumno(a5);
-            at5.setInscripcion(i5);
-            at5.setUsuario(u2);
-            em.persist(at5);
-
-            Atencion at6 = new Atencion();
-            at6.setDescripcion("Atención por lesión leve");
-            at6.setFechaAtencion(LocalDate.of(2024, 7, 6));
-            at6.setTipoAtencion("Medica");
-            at6.setAlumno(a6);
-            at6.setInscripcion(i6);
-            at6.setUsuario(u3);
-            em.persist(at6);
-
             em.getTransaction().commit();
-            System.out.println("\n✅ Todos los datos insertados correctamente.\n");
+            System.out.println("\n✅ Base de datos poblada con éxito. Lógica de negocio e instructores guardados correctamente.\n");
 
         } catch (Exception e) {
             if (em.getTransaction().isActive()) {
                 em.getTransaction().rollback();
-                System.err.println("↩ Transacción revertida.");
+                System.err.println("↩ Transacción revertida por error.");
             }
             e.printStackTrace();
         } finally {
-            if (em != null && em.isOpen())   em.close();
-            if (emf != null && emf.isOpen()) emf.close();
-            System.out.println("Recursos liberados.");
+            if (em != null && em.isOpen()) {
+                em.close();
+            }
+            if (emf != null && emf.isOpen()) {
+                emf.close();
+            }
+            System.out.println("Recursos de JPA liberados.");
         }
     }
 }

@@ -10,6 +10,7 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+
 /**
  *
  * @author kikej
@@ -40,6 +41,11 @@ public class Asistencia {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "id_pago", nullable = false)
     private Pago pago;
+
+    @NotNull(message = "La clase con su horario no puede ser nula")
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "id_clase_horario", nullable = false)
+    private ClaseHorario claseHorario;
 
     @Column(name = "fecha_asistencia")
     private LocalDate fechaAsistencia;

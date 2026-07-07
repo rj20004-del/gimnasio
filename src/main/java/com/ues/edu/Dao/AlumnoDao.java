@@ -17,6 +17,7 @@ import java.util.List;
 
 public class AlumnoDao {
     private EntityManagerFactory emf = Persistence.createEntityManagerFactory("proyecto");
+    
     public List<Alumno> listar() {
         EntityManager em = emf.createEntityManager();
         List<Alumno> lista = em.createQuery("SELECT a FROM Alumno a", Alumno.class)

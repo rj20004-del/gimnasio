@@ -1,6 +1,22 @@
+<%@page contentType="text/html" pageEncoding="UTF-8"%>
 <%
-  String activePage = (String) request.getAttribute("activePage");
-  if (activePage == null) activePage = "";
+    // Evitar ingresos falsos sin sesión activa
+    String usuarioSesion = (String) session.getAttribute("usuarioLogueado");
+    String rolSesion = (String) session.getAttribute("rolLogueado");
+    
+    if (usuarioSesion == null) {
+        response.sendRedirect(request.getContextPath() + "/Login.jsp");
+        return;
+    }
+    
+    String activePage = (String) request.getAttribute("activePage");
+    if (activePage == null) activePage = "";
+    
+    // Obtener las iniciales para el Avatar del footer (ej: Admin -> AD, Juan Alumno -> JU)
+    String iniciales = "US";
+    if (usuarioSesion != null && usuarioSesion.length() >= 2) {
+        iniciales = usuarioSesion.substring(0, 2).toUpperCase();
+    }
 %>
 
 <nav id="sidebar">
@@ -8,12 +24,11 @@
   <div class="sidebar-logo">
     <div class="logo-mark"><i class="ti ti-barbell"></i></div>
     <div class="logo-text">
-      <div class="logo-name">IronCore</div>
+      <div class="logo-name">PefecBody</div>
       <div class="logo-sub">Gimnasio</div>
     </div>
   </div>
 
-  <!-- SECCI�N CONSULTAS -->
   <div class="nav-section-label section-toggle" onclick="toggleMenu('menuConsultas', this)">
     <div>
       <i class="ti ti-layout-dashboard"></i>
@@ -24,68 +39,134 @@
 
   <div class="nav-items submenu" id="menuConsultas">
 
-    <a href="${pageContext.request.contextPath}/FormAlumnos.jsp"
-       class="nav-link-item <%= "alumnos".equals(activePage) ? "active" : "" %>">
-      <i class="ti ti-user-heart"></i>
-      <span class="link-label">Alumnos</span>
-    </a>
+    <%-- ==================== VISTA: ADMINISTRADOR ==================== --%>
+    <% if ("administrador".equals(rolSesion)) { %>
+      <a href="${pageContext.request.contextPath}/FormAlumnos.jsp"
+         class="nav-link-item <%= "alumnos".equals(activePage) ? "active" : "" %>">
+        <i class="ti ti-user-heart"></i>
+        <span class="link-label">Alumnos</span>
+      </a>
 
-    <a href="${pageContext.request.contextPath}/FormIncripciones.jsp"
-       class="nav-link-item <%= "inscripciones".equals(activePage) ? "active" : "" %>">
-      <i class="ti ti-clipboard-list"></i>
-      <span class="link-label">Inscripciones</span>
-    </a>
+      <a href="${pageContext.request.contextPath}/FormIncripciones.jsp"
+         class="nav-link-item <%= "inscripciones".equals(activePage) ? "active" : "" %>">
+        <i class="ti ti-clipboard-list"></i>
+        <span class="link-label">Inscripciones</span>
+      </a>
 
-    <a href="${pageContext.request.contextPath}/FormAsistencias.jsp"
-       class="nav-link-item <%= "asistencias".equals(activePage) ? "active" : "" %>">
-      <i class="ti ti-calendar-check"></i>
-      <span class="link-label">Asistencias</span>
-    </a>
+      <a href="${pageContext.request.contextPath}/FormAsistencias.jsp"
+         class="nav-link-item <%= "asistencias".equals(activePage) ? "active" : "" %>">
+        <i class="ti ti-calendar-check"></i>
+        <span class="link-label">Asistencias</span>
+      </a>
 
-    <a href="${pageContext.request.contextPath}/FormAtenciones.jsp"
-       class="nav-link-item <%= "atenciones".equals(activePage) ? "active" : "" %>">
-      <i class="ti ti-urgent"></i>
-      <span class="link-label">Atenciones</span>
-    </a>
+      <a href="${pageContext.request.contextPath}/FormAtenciones.jsp"
+         class="nav-link-item <%= "atenciones".equals(activePage) ? "active" : "" %>">
+        <i class="ti ti-urgent"></i>
+        <span class="link-label">Atenciones</span>
+      </a>
 
-    <a href="${pageContext.request.contextPath}/FormServicios.jsp"
-       class="nav-link-item <%= "servicios".equals(activePage) ? "active" : "" %>">
-      <i class="ti ti-category"></i>
-      <span class="link-label">Servicios</span>
-    </a>
+      <a href="${pageContext.request.contextPath}/FormServicios.jsp"
+         class="nav-link-item <%= "servicios".equals(activePage) ? "active" : "" %>">
+        <i class="ti ti-category"></i>
+        <span class="link-label">Servicios</span>
+      </a>
 
-    <a href="${pageContext.request.contextPath}/FormPagos.jsp"
-       class="nav-link-item <%= "pagos".equals(activePage) ? "active" : "" %>">
-      <i class="ti ti-coin"></i>
-      <span class="link-label">Pagos</span>
-    </a>
+      <a href="${pageContext.request.contextPath}/FormPagos.jsp"
+         class="nav-link-item <%= "pagos".equals(activePage) ? "active" : "" %>">
+        <i class="ti ti-coin"></i>
+        <span class="link-label">Pagos</span>
+      </a>
 
-    <a href="${pageContext.request.contextPath}/FormComprobantes.jsp"
-       class="nav-link-item <%= "comprobantes".equals(activePage) ? "active" : "" %>">
-      <i class="ti ti-receipt"></i>
-      <span class="link-label">Comprobantes</span>
-    </a>
+      <a href="${pageContext.request.contextPath}/FormComprobantes.jsp"
+         class="nav-link-item <%= "comprobantes".equals(activePage) ? "active" : "" %>">
+        <i class="ti ti-receipt"></i>
+        <span class="link-label">Comprobantes</span>
+      </a>
 
-    <a href="${pageContext.request.contextPath}/FormUsuarios.jsp"
-       class="nav-link-item <%= "usuarios".equals(activePage) ? "active" : "" %>">
-      <i class="ti ti-users"></i>
-      <span class="link-label">Usuarios</span>
-    </a>
+      <a href="${pageContext.request.contextPath}/FormUsuarios.jsp"
+         class="nav-link-item <%= "usuarios".equals(activePage) ? "active" : "" %>">
+        <i class="ti ti-users"></i>
+        <span class="link-label">Usuarios</span>
+      </a>
 
-    <a href="${pageContext.request.contextPath}/FormRol.jsp"
-       class="nav-link-item <%= "roles".equals(activePage) ? "active" : "" %>">
-      <i class="ti ti-shield-check"></i>
-      <span class="link-label">Roles</span>
+      <a href="${pageContext.request.contextPath}/FormRol.jsp"
+         class="nav-link-item <%= "roles".equals(activePage) ? "active" : "" %>">
+        <i class="ti ti-shield-check"></i>
+        <span class="link-label">Roles</span>
+      </a>
+    <% } %>
+
+
+    <%-- ==================== VISTA: RECEPCIONISTA ==================== --%>
+    <% if ("recepconista".equals(rolSesion) || "recepcionista".equals(rolSesion)) { %>
+      <a href="${pageContext.request.contextPath}/FormAlumnos.jsp"
+         class="nav-link-item <%= "alumnos".equals(activePage) ? "active" : "" %>">
+        <i class="ti ti-user-heart"></i>
+        <span class="link-label">Alumnos</span>
+      </a>
+
+      <a href="${pageContext.request.contextPath}/FormIncripciones.jsp"
+         class="nav-link-item <%= "inscripciones".equals(activePage) ? "active" : "" %>">
+        <i class="ti ti-clipboard-list"></i>
+        <span class="link-label">Inscripciones</span>
+      </a>
+
+      <a href="${pageContext.request.contextPath}/FormAsistencias.jsp"
+         class="nav-link-item <%= "asistencias".equals(activePage) ? "active" : "" %>">
+        <i class="ti ti-calendar-check"></i>
+        <span class="link-label">Control Accesos</span>
+      </a>
+
+      <a href="${pageContext.request.contextPath}/FormAtenciones.jsp"
+         class="nav-link-item <%= "atenciones".equals(activePage) ? "active" : "" %>">
+        <i class="ti ti-urgent"></i>
+        <span class="link-label">Atenciones</span>
+      </a>
+
+      <a href="${pageContext.request.contextPath}/FormPagos.jsp"
+         class="nav-link-item <%= "pagos".equals(activePage) ? "active" : "" %>">
+        <i class="ti ti-coin"></i>
+        <span class="link-label">Cobros Caja</span>
+      </a>
+    <% } %>
+
+
+    <%-- ==================== VISTA: ALUMNO ==================== --%>
+    <% if ("alumno".equals(rolSesion)) { %>
+      <a href="${pageContext.request.contextPath}/FormAsistencias.jsp"
+         class="nav-link-item <%= "asistenncias".equals(activePage) ? "active" : "" %>">
+        <i class="ti ti-calendar-check"></i>
+        <span class="link-label">Marcar Entrada</span>
+      </a>
+
+      <a href="${pageContext.request.contextPath}/FormPagos.jsp"
+         class="nav-link-item <%= "pagos".equals(activePage) ? "active" : "" %>">
+        <i class="ti ti-coin"></i>
+        <span class="link-label">Consulta de Pagos</span>
+      </a>
+        
+      <a href="${pageContext.request.contextPath}/FormPagos.jsp"
+         class="nav-link-item <%= "Asistencia1".equals(activePage) ? "active" : "" %>">
+        <i class="ti ti-coin"></i>
+        <span class="link-label">Consulta de Asistencias</span>
+      </a>
+        
+    <% } %>
+
+    <%-- BOTÓN COMÚN DE CIERRE DE SESIÓN --%>
+    <a href="${pageContext.request.contextPath}/LogoutServlet" class="nav-link-item" style="margin-top: 15px; color: #ff6b6b;">
+      <i class="ti ti-logout"></i>
+      <span class="link-label">Cerrar Sesión</span>
     </a>
 
   </div>
 
   <div class="sidebar-footer">
     <div class="user-area">
-      <div class="user-ava">AD</div>
+      <div class="user-ava"><%= iniciales %></div>
       <div class="user-info">
-        <div class="user-name">Admin</div>
-        <div class="user-role">Administrador</div>
+        <div class="user-name"><%= usuarioSesion %></div>
+        <div class="user-role" style="text-transform: capitalize;"><%= rolSesion %></div>
       </div>
     </div>
 
